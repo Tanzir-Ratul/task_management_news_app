@@ -24,11 +24,23 @@ class NotificationService {
 
   Future<void> scheduleNotification(
       int id, String title, String body, DateTime scheduledTime) async {
+    final tzScheduledTime = tz.TZDateTime(
+      tz.local,
+      scheduledTime.year,
+      scheduledTime.month,
+      scheduledTime.day,
+      scheduledTime.hour,
+      scheduledTime.minute,
+      scheduledTime.second,
+      scheduledTime.millisecond,
+      scheduledTime.microsecond,
+    );
+    print('Scheduling notification: id=$id, title=$title, body=$body, scheduledTime=$scheduledTime, tzScheduledTime=$tzScheduledTime');
     await _flutterLocalNotificationsPlugin.zonedSchedule(
       id,
       title,
       body,
-      tz.TZDateTime.from(scheduledTime, tz.local),
+      tzScheduledTime,
       const NotificationDetails(
         android: AndroidNotificationDetails(
           'task_channel',
@@ -52,5 +64,9 @@ class NotificationService {
         .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin>()
         ?.requestNotificationsPermission();
+    await _flutterLocalNotificationsPlugin
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>()
+        ?.requestExactAlarmsPermission();
   }
 }

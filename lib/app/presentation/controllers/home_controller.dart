@@ -34,6 +34,7 @@ class HomeController extends GetxController {
     final newTask = Task(title: title, description: description, reminderDateTime: reminderDateTime);
     final id = await _taskRepository.insertTask(newTask);
     if (reminderDateTime != null) {
+      print('Scheduling notification for task: $title at $reminderDateTime with id: $id');
       _notificationService.scheduleNotification(
           id, 'Task Reminder', title, reminderDateTime);
     }
@@ -51,9 +52,11 @@ class HomeController extends GetxController {
       ),
     );
     if (task.reminderDateTime != null) {
+      print('Updating/rescheduling notification for task: ${task.title} at ${task.reminderDateTime} with id: ${task.id}');
       _notificationService.scheduleNotification(
           task.id!, 'Task Reminder', task.title, task.reminderDateTime!);
     } else {
+      print('Cancelling notification for task id: ${task.id}');
       _notificationService.cancelNotification(task.id!);
     }
     fetchTasks();
